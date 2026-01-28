@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using webApi.Application.ViewModel;
+using webApi.Domain.DTOs;
 using webApi.Domain.Models;
 
 namespace webApi.Controllers
@@ -11,11 +13,13 @@ namespace webApi.Controllers
     {
         private readonly IFuncionarioRepository _funcionarioRepository;
         private readonly ILogger<FuncionarioController> _logger;
+        private readonly IMapper _mapper;
 
-        public FuncionarioController(IFuncionarioRepository funcionarioRepository, ILogger<FuncionarioController> logger)
+        public FuncionarioController(IFuncionarioRepository funcionarioRepository, ILogger<FuncionarioController> logger, IMapper mapper)
         {
             _funcionarioRepository = funcionarioRepository ?? throw new ArgumentNullException(nameof(funcionarioRepository));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
         }
 
         [Authorize]
@@ -46,6 +50,17 @@ namespace webApi.Controllers
         public IActionResult Get(int pageNumber, int pageQuantity)
         {
             var funcionarios = _funcionarioRepository.Get(pageNumber, pageQuantity);
+
+            return Ok(funcionarios);
+        }
+
+        [HttpGet]
+        [Route("{id}")]
+        public IActionResult Search(int id)
+        {
+            var funcionarios = _funcionarioRepository.Get(id);
+
+            var funcionariosDTO = _mapper.Map<FuncionarioDTO>(funcionarios);
 
             return Ok(funcionarios);
         }
